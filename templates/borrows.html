@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}借阅记录 · 图书借阅管理系统{% endblock %}
+
+{% block content %}
+<form class="filter" method="get" action="{{ url_for('borrows') }}">
+  <label>状态：</label>
+  <select name="status" onchange="this.form.submit()">
+    <option value=""        {{ 'selected' if not status }}>全部</option>
+    <option value="BORROWED"{{ 'selected' if status == 'BORROWED' }}>在借</option>
+    <option value="RETURNED"{{ 'selected' if status == 'RETURNED' }}>已归还</option>
+  </select>
+</form>
+
+<table class="grid">
+  <thead>
+    <tr><th>借阅号</th><th>读者</th><th>书名</th><th>借出</th><th>应还</th><th>归还</th><th>状态</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+  {% for r in borrows %}
+    {% set bid, reader, title, bdate, ddate, rdate, st, overdue = r %}
+    <tr>
+      <td>{{ bid }}</td>
+      <td>{{ reader }}</td>
+      <td class="title">{{ title }}</td>
+      <td>{{ bdate }}</td>
+      <td>{{ ddate }}</td>
+      <td>{{ rdate or '—' }}</td>
+      <td>
+        {% if st == 'BORROWED' %}
+          <span class="badge warn">在借</span>
+          {% if overdue %}<span class="badge no">{{ overdue }}</span>{% endif %}
+        {% else %}
+          <span class="badge ok">已归还</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if st == 'BORROWED' %}
+          <form class="inline" method="post" action="{{ url_for('do_return', borrow_id=bid) }}">
+            <button type="submit">归还</button>
+          </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">暂无记录</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

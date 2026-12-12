@@ -1,0 +1,56 @@
+# 图书借阅管理系统 · 一键部署
+#
+#   docker compose up -d --build     起库 + 起应用（首次会自动建表灌数据）
+#   docker compose down -v           连数据卷一起删，相当于重置数据库
+#   浏览器打开 http://localhost:8000
+
+services:
+  db:
+    image: enmotech/opengauss:5.0.0
+    container_name: lib-db
+    # openGauss 启动时要按 shared_buffers 申请一大块共享内存，
+    # Docker 默认 /dev/shm 只有 64MB，不给够会直接退出（exit 0 反复重启）
+    # openGauss 启动时要自己配 cgroup 做资源隔离，没有特权会在
+    # "Failed to parse cgroup config file" 之后直接退出
+    privileged: true
+    shm_size: 2gb
+    ulimits:
+      memlock: -1
+      nofile: 1048576
+    environment:
+      GS_PASSWORD: "Gauss@123"
+      TZ: Asia/Shanghai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/opengauss
+    healthcheck:
+      # 容器内的 gsql 缺 libxml2 跑不起来，这里只探测 5432 端口是否已监听
+      # 注意：/dev/tcp 是 bash 特性，不能写成 CMD-SHELL（默认 /bin/sh）
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5432"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: lib-app
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: postgres
+      DB_USER: gaussdb
+      DB_PASSWORD: "Gauss@123"
+      SECRET_KEY: "db-course-demo-secret"
+      TZ: Asia/Shanghai
+    ports:
+      - "8000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

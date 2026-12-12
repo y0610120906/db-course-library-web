@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}图书列表 · 图书借阅管理系统{% endblock %}
+
+{% block content %}
+<section class="cards">
+  <div class="card"><span>馆藏图书</span><strong>{{ stats.books }}</strong></div>
+  <div class="card"><span>注册读者</span><strong>{{ stats.readers }}</strong></div>
+  <div class="card"><span>在借册数</span><strong>{{ stats.out }}</strong></div>
+  <div class="card"><span>借阅记录</span><strong>{{ stats.borrowing }}</strong></div>
+</section>
+
+<form class="filter" method="get" action="{{ url_for('books') }}">
+  <input type="text" name="q" value="{{ keyword }}" placeholder="按书名 / 作者搜索">
+  <select name="category_id">
+    <option value="">全部分类</option>
+    {% for cid, cname in categories %}
+      <option value="{{ cid }}" {{ 'selected' if category_id == cid }}>{{ cname }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">查询</button>
+  {% if keyword or category_id %}<a class="reset" href="{{ url_for('books') }}">清空</a>{% endif %}
+</form>
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>#</th><th>书名</th><th>作者</th><th>分类</th><th>ISBN</th>
+      <th>馆藏</th><th>可借</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for b in books %}
+    {% set book_id, isbn, title, author, cid, cname, total, available = b %}
+    <tr>
+      <td>{{ book_id }}</td>
+      <td class="title">{{ title }}</td>
+      <td>{{ author }}</td>
+      <td>{{ cname or '—' }}</td>
+      <td class="mono">{{ isbn }}</td>
+      <td>{{ total }}</td>
+      <td>
+        <span class="badge {{ 'ok' if available > 0 else 'no' }}">{{ available }}</span>
+      </td>
+      <td>
+        {% if available > 0 %}
+          <form class="inline" method="post" action="{{ url_for('borrow', book_id=book_id) }}">
+            <select name="reader_id" required>
+              <option value="">选择借阅人</option>
+              {% for rid, rname, rtype, phone in readers %}
+                <option value="{{ rid }}">{{ rname }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">借阅</button>
+          </form>
+        {% else %}
+          <span class="muted">已借完</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">没有符合条件的图书</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

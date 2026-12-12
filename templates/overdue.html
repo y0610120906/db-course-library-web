@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}逾期清单 · 图书借阅管理系统{% endblock %}
+
+{% block content %}
+<p class="hint">本页数据直接来自数据库视图 <code>v_overdue</code>，应用端不写任何过滤逻辑。</p>
+
+<table class="grid">
+  <thead>
+    <tr><th>借阅号</th><th>读者</th><th>书名</th><th>借出日期</th><th>应还日期</th><th>逾期天数</th></tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row[0] }}</td>
+      <td>{{ row[2] }}</td>
+      <td class="title">{{ row[4] }}</td>
+      <td>{{ row[5] }}</td>
+      <td>{{ row[6] }}</td>
+      <td><span class="badge no">{{ row[7] }} 天</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">当前没有逾期记录 👍</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

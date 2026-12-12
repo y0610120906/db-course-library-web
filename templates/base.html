@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}图书借阅管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">📚 图书借阅管理系统</div>
+  <nav>
+    <a href="{{ url_for('books') }}" class="{{ 'on' if request.endpoint == 'books' }}">图书</a>
+    <a href="{{ url_for('borrows') }}" class="{{ 'on' if request.endpoint == 'borrows' }}">借阅记录</a>
+    <a href="{{ url_for('overdue') }}" class="{{ 'on' if request.endpoint == 'overdue' }}">逾期清单</a>
+    <a href="{{ url_for('health') }}" target="_blank">健康检查</a>
+  </nav>
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>数据库课程实验 · Flask + openGauss + Docker</footer>
+</body>
+</html>
